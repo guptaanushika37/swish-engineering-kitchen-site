@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#19552d">
+  <meta name="description" content="Step into the Swish Engineering Kitchen and meet the engineering crew.">
+  <title>Swish Engineering Kitchen</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./games.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="intro" aria-hidden="true">
+    <div class="intro-logo"><span class="intro-spark">✦</span><span class="intro-letters"><i>s</i><i>w</i><i>i</i><i>s</i><i>h</i></span></div>
+    <p class="intro-sub">engineering kitchen</p>
+    <div class="intro-bar"><b></b></div>
+    <div class="intro-tiles"></div>
+  </div>
+  <main class="game" id="kitchen" aria-label="Swish Engineering Kitchen game">
+    <div class="scene">
+      <div id="map-scroller" class="map-scroller" role="region" aria-label="Kitchen floor">
+        <div class="level" id="level">
+          <canvas id="kitchen-art" width="600" height="350" aria-hidden="true"></canvas>
+          <img id="room-art" src="./assets/kitchen-swish.png" alt="" draggable="false" hidden>
+          <div id="level-effects" class="level-layer" aria-hidden="true"></div>
+          <div id="level-props" class="level-layer" aria-hidden="true"></div>
+          <div id="level-crew" class="level-layer" aria-label="Teammates in the kitchen"></div>
+          <div id="packing-printer" class="packing-printer" aria-hidden="true">
+            <canvas id="printer-art" width="56" height="32"></canvas>
+            <span class="print-slip"></span>
+          </div>
+          <span id="order-token" aria-hidden="true" hidden>✦</span>
+        </div>
+      </div>
+      <div class="pickup-road">
+        <div class="street-verge" aria-hidden="true"><div class="ticker"><span>BUILD PASSING  //  0 INCIDENTS  //  FRIES DEPLOYED TO PROD  //  SANDWICH SERVICE HEALTHY  //  MOMOS 99.9% UPTIME  //  ALL ORDERS SHIPPED ON TIME  //  </span><span>BUILD PASSING  //  0 INCIDENTS  //  FRIES DEPLOYED TO PROD  //  SANDWICH SERVICE HEALTHY  //  MOMOS 99.9% UPTIME  //  ALL ORDERS SHIPPED ON TIME  //  </span></div></div>
+        <div class="street-line" aria-hidden="true"></div>
+        <div class="pickup-pad" aria-hidden="true"><span class="pickup-parcel" id="pickup-parcel" hidden></span></div>
+        <div id="delivery-rider" class="rider" hidden><img src="./assets/founders-sidecar.png" alt="" draggable="false"><span class="rider-bubble">Shipped!</span></div>
+        <header class="world-heading">
+          <h1><span class="brand">Swish</span> Engineering Kitchen</h1>
+          <p class="map-hint">Swipe to explore</p>
+        </header>
+        <div class="world-controls">
+          <button type="button" id="open-crew" class="icon-button" aria-label="Meet the crew"><canvas width="16" height="16" data-icon="crew" aria-hidden="true"></canvas></button>
+          <button type="button" id="service-bell" class="icon-button" aria-label="Ring for service"><canvas width="16" height="16" data-icon="bell" aria-hidden="true"></canvas></button>
+          <button type="button" id="sound-toggle" class="icon-button" aria-label="Sound" aria-pressed="false"><canvas width="16" height="16" data-icon="sound-off" aria-hidden="true"></canvas></button>
+        </div>
+      </div>
+    </div>
+    <div class="deploy-count" aria-live="polite"><span>SHIPPED</span><strong id="shipped-count">00</strong></div>
+    <p id="map-status" class="world-status" aria-live="polite" hidden></p>
+    <span id="shift-label" class="sr-only"></span>
+  </main>
+
+  <dialog id="crew-dialog" class="crew-dialog" aria-labelledby="crew-heading">
+    <section class="crew-section" id="crew">
+      <div class="crew-toolbar">
+        <h2 id="crew-heading">Meet the crew</h2>
+        <button class="close" id="close-crew" type="button" aria-label="Close crew directory">×</button>
+      </div>
+      <label class="search">
+        <canvas width="16" height="16" data-icon="search" aria-hidden="true"></canvas>
+        <span class="sr-only">Search teammates</span>
+        <input id="crew-search" type="search" placeholder="Search teammates" autocomplete="off">
+      </label>
+      <div class="crew-filters" id="crew-filters" aria-label="Filter by station"></div>
+      <p id="crew-count" class="results-count" aria-live="polite"></p>
+      <div id="crew-grid" class="crew-grid"></div>
+      <p id="empty-state" hidden>No teammates match your search.</p>
+    </section>
+  </dialog>
+
+  <dialog id="profile-dialog" aria-labelledby="profile-name">
+    <section class="receipt">
+      <button class="close" id="close-profile" type="button" aria-label="Close profile">×</button>
+      <h2 id="profile-name"></h2>
+      <div id="profile-sprite" class="receipt-photo" aria-hidden="true" hidden></div>
+      <div id="profile-work-section" class="receipt-work" hidden>
+        <h3 id="profile-heading" hidden></h3>
+      </div>
+      <a id="profile-link" class="primary-link" target="_blank" rel="noopener noreferrer" hidden>LinkedIn profile <span aria-hidden="true">↗</span></a>
+    </section>
+  </dialog>
+</body>
+</html>

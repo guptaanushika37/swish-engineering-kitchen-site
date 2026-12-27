@@ -1,0 +1,250 @@
+@font-face{font-family:Jersey;src:url("./assets/jersey.woff2") format("woff2");font-display:swap}
+@font-face{font-family:Space;src:url("./assets/space.woff2") format("woff2");font-weight:400 700;font-display:swap}
+
+/* Swish palette, taken from justswish.in: fresh green, deep forest green, mint, and near-black. */
+:root{
+  color-scheme:dark;
+  --swish:#34c363;--swish-bright:#6ee79a;--deep:#19552d;--forest:#0f3d1f;--night:#0a2916;
+  --mint:#cff8dc;--mint-soft:#f0fff5;--charcoal:#1e1e1e;
+  --green:var(--swish);--ink:var(--mint-soft);--muted:#a6d9b7;--line:#2f7a47;--panel:#123f22;--tile:#1a5230;
+  --pixel:Jersey,Impact,sans-serif;font-family:Space,system-ui,sans-serif;background:var(--night);color:var(--ink);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:progress}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--swish-bright);outline-offset:3px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+canvas[data-icon]{width:16px;height:16px;image-rendering:pixelated;flex:none}
+
+/* The kitchen, the service lane, and the road fill one viewport. */
+.game{--road-height:clamp(86px,16dvh,175px);position:fixed;inset:0;overflow:hidden;isolation:isolate;background:linear-gradient(var(--deep),var(--night))}
+.map-scroller{flex:1 1 0;min-height:0}
+.scene{display:flex;flex-direction:column;width:100%;height:100%}
+.level{position:relative;isolation:isolate;width:100%;height:100%;background:#d9f7e3;user-select:none;container-type:inline-size}
+#kitchen-art,.level-layer{position:absolute;inset:0;width:100%;height:100%}
+#kitchen-art{image-rendering:pixelated}
+#room-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated}
+.level-layer{pointer-events:none}
+#level-props{z-index:2}
+
+/* Painted details: SWISH on the bags and a sign on every counter. */
+.bag-label,.nameplate{position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-50%);font-family:var(--pixel);line-height:1;white-space:nowrap}
+.bag-label{font-size:1.2cqw;letter-spacing:.06em;color:#fff;text-shadow:1px 1px 0 #0f3d1f,-1px 0 0 #0f3d1f,0 1px 0 #0f3d1f}
+.nameplate{padding:.22cqw .6cqw .3cqw;font-size:1.3cqw;letter-spacing:.05em;text-transform:uppercase;color:var(--deep);background:var(--mint-soft);border:2px solid var(--night);box-shadow:0 2px 0 var(--night)}
+
+/* Teammates */
+.cook{pointer-events:auto;position:absolute;left:var(--x);top:var(--y);z-index:5;width:min(9.6%,15.2dvh);aspect-ratio:1;display:grid;place-items:center;transform:translate(-50%,-96%);border:0;padding:0;background:transparent}
+.cook::before{content:"";position:absolute;left:24%;right:24%;height:10%;bottom:3%;background:#0a291666;border-radius:50%}
+.cook[data-featured]{width:min(10.4%,16.4dvh);z-index:6}
+.cook[data-featured]::before{left:18%;right:18%;height:15%;background:#19552d80;box-shadow:0 0 0 2px var(--mint-soft)}
+.cook:hover,.cook:focus-visible{z-index:15}
+.cook.carrying{z-index:7}
+.cook .sprite{width:100%;z-index:1;transform-origin:50% 90%;animation:work-at-counter var(--work-time,3.8s) steps(1,end) var(--idle-delay) infinite}
+.cook:nth-child(3n) .sprite{animation-name:check-tray}
+.cook[data-working="false"] .sprite{animation:none}
+.cook[data-walking] .sprite{animation:step .46s steps(2,end) infinite}
+.cook.carrying .sprite{animation:step .44s steps(2,end) infinite}
+.cook:hover .sprite,.cook:focus-visible .sprite{animation-play-state:paused;filter:drop-shadow(2px 0 var(--swish-bright)) drop-shadow(-2px 0 var(--swish-bright))}
+.sprite{display:block;aspect-ratio:1;background-image:url("./assets/crew-hd.png");background-repeat:no-repeat;background-size:var(--atlas-width) var(--atlas-height);background-position:var(--sprite-x) var(--sprite-y);image-rendering:auto}
+@keyframes step{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes work-at-counter{0%,76%,100%{transform:none}18%,48%{transform:translate(-2px,0) rotate(-3deg)}31%,61%{transform:translate(1px,-2px) rotate(2deg)}}
+@keyframes check-tray{0%,60%,100%{transform:none}25%,42%{transform:translateY(-2px) scale(.98,1.015)}}
+
+.cook-tag,.cook-bubble{position:absolute;left:50%;bottom:92%;transform:translateX(-50%);z-index:12;white-space:nowrap;pointer-events:none;opacity:0}
+.cook-tag{display:inline-flex;flex-direction:column;align-items:center;gap:3px;padding:4px 7px;background:var(--forest);color:var(--mint-soft);border:1px solid var(--swish);box-shadow:0 2px var(--night);font-size:clamp(10px,1.15vw,15px);font-weight:700;line-height:1}
+.cook-tag small{color:var(--muted);font-size:.85em;font-weight:500}
+.cook-tag::after{content:"";position:absolute;width:5px;height:5px;left:calc(50% - 2px);bottom:-4px;background:var(--forest);border-right:1px solid var(--swish);border-bottom:1px solid var(--swish);transform:rotate(45deg)}
+.cook:hover .cook-tag,.cook:focus-visible .cook-tag{opacity:1}
+@media(prefers-reduced-motion:no-preference){.cook:hover .cook-tag,.cook:focus-visible .cook-tag{animation:unroll .2s steps(7,end)}}
+.cook-bubble{bottom:86%;padding:.2cqw .7cqw .3cqw;font:400 clamp(15px,1.7cqw,26px)/1 var(--pixel);letter-spacing:.03em;color:var(--forest);background:#fff;border:2px solid var(--deep);box-shadow:0 2px var(--deep);transition:opacity .15s steps(2,end)}
+.cook-bubble::after{content:"";position:absolute;width:6px;height:6px;left:calc(50% - 3px);bottom:-6px;background:#fff;border-right:2px solid var(--deep);border-bottom:2px solid var(--deep);transform:rotate(45deg)}
+.cook[data-talking] .cook-bubble{opacity:1}
+.cook:hover .cook-bubble,.cook:focus-visible .cook-bubble{opacity:0}
+
+.steam{position:absolute;left:var(--x);top:var(--y);width:4px;height:4px;background:#f0fff5;box-shadow:2px -5px #e2fbe9,-1px -10px #e2fbe9;animation:steam 1.8s steps(6,end) var(--steam-delay) infinite}
+@keyframes steam{0%,100%{opacity:0;transform:translate(0,0)}28%{opacity:.8}85%{opacity:0;transform:translate(6px,-22px)}}
+#order-token{position:absolute;z-index:8;display:grid;place-items:center;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:29px;height:29px;background:var(--swish);color:var(--night);border:2px solid var(--forest);border-radius:2px;box-shadow:0 0 16px #6ee79aaa;transition:left .64s linear,top .64s linear}
+
+.packing-printer{position:absolute;left:55.4%;top:69.4%;z-index:4;width:8.3%;aspect-ratio:56/32;transform:translate(-50%,-83%);pointer-events:none}
+.packing-printer canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.print-slip{position:absolute;left:67.4%;top:68%;width:19%;height:34%;opacity:0;background:#fff;border:1px solid #7fb893;box-shadow:0 2px #0f3d1f60}
+.print-slip::after{content:"";position:absolute;inset:23% 15%;background:repeating-linear-gradient(180deg,#5a9a73 0 1px,transparent 1px 3px)}
+.packing-printer.printing .print-slip{animation:print-ticket 1.7s steps(8,end) both}
+@keyframes print-ticket{
+  0%{opacity:1;clip-path:inset(0 0 100% 0);transform:translateY(0)}
+  47%,67%{opacity:1;clip-path:inset(0);transform:translateY(0)}
+  91%{opacity:1;clip-path:inset(0);transform:translateY(32%)}
+  100%{opacity:0;clip-path:inset(0);transform:translateY(32%)}
+}
+
+/* The road out front, with the rider as large as the kitchen crew. */
+.pickup-road{position:relative;flex:0 0 var(--road-height);isolation:isolate;background:repeating-linear-gradient(93deg,transparent 0 18px,#ffffff0a 19px 21px),#272b29;box-shadow:inset 0 -3px #181b19}
+.street-verge{position:absolute;inset:0 0 auto;height:20%;border-top:2px solid var(--mint-soft);border-bottom:3px solid var(--swish);background:repeating-linear-gradient(90deg,var(--mint) 0 18px,#b4ecc8 18px 21px,#8fd7aa 21px 23px)}
+.street-line{position:absolute;left:38%;right:0;top:72%;height:3px;background:repeating-linear-gradient(90deg,transparent 0 2%,var(--mint-soft) 2% 6%,transparent 6% 9%)}
+.pickup-pad{position:absolute;left:46%;top:0;width:10%;height:20%;background:repeating-linear-gradient(90deg,var(--swish) 0 15px,#2aa653 15px 17px);border:1px solid var(--mint-soft);border-top:0}
+.pickup-parcel{position:absolute;left:62%;top:-4%;width:23%;height:83%;min-height:5px;background:linear-gradient(90deg,var(--swish) 0 40%,var(--mint-soft) 40% 62%,#2aa653 62%);border:1px solid var(--night);box-shadow:0 2px var(--deep)}
+.loading-parcel{animation:load-parcel .46s steps(6,end) forwards}
+@keyframes load-parcel{to{transform:translate(-55%,210%) scale(.7);opacity:0}}
+.rider{position:absolute;z-index:12;left:112%;bottom:4%;transform:translateX(-50%);height:min(27dvh,310px);aspect-ratio:1268/964;container-type:inline-size;pointer-events:none;filter:drop-shadow(0 5px #0a1a10aa)}
+.rider img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.rider-label{position:absolute;left:64.4%;top:49%;width:26.3%;height:12%;display:grid;place-items:center;font:400 9.4cqw/1 var(--pixel);letter-spacing:.05em;color:#fff;text-shadow:1px 1px 0 #0f3d1f,-1px 0 0 #0f3d1f,0 1px 0 #0f3d1f}
+.rider-bubble{position:absolute;left:44%;top:-6%;padding:2cqw 4cqw 3cqw;font:400 9cqw/1 var(--pixel);letter-spacing:.04em;white-space:nowrap;color:var(--forest);background:#fff;border:3px solid var(--deep);box-shadow:0 3px var(--deep);opacity:0}
+.rider-bubble::after{content:"";position:absolute;width:10px;height:10px;left:20%;bottom:-8px;background:#fff;border-right:3px solid var(--deep);border-bottom:3px solid var(--deep);transform:rotate(45deg)}
+.pickup-road[data-delivery="departing"] .rider-bubble{opacity:1}
+
+.world-heading{pointer-events:none;position:absolute;z-index:9;left:max(14px,env(safe-area-inset-left));bottom:clamp(10px,2.2dvh,22px);padding:0;line-height:1}
+.world-heading h1{margin:0;font:400 clamp(26px,3.8vw,56px)/.86 var(--pixel);letter-spacing:.01em;color:var(--mint-soft);text-shadow:3px 3px #0a1a10}
+.world-heading .brand{color:var(--swish);text-shadow:3px 3px #0a3d1b}
+.map-hint{display:none}
+.world-controls{position:absolute;z-index:10;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:6px}
+.icon-button,.close{display:grid;place-items:center;width:43px;height:43px;border:1px solid var(--swish);border-radius:4px;background:var(--forest);color:var(--swish-bright);box-shadow:0 3px var(--night)}
+.icon-button canvas{width:24px;height:24px}
+.icon-button:hover,.close:hover,.icon-button[aria-pressed="true"]{background:var(--deep)}
+.world-status{position:absolute;z-index:10;left:50%;bottom:var(--road-height);transform:translateX(-50%);margin:0;padding:8px 13px;background:var(--forest);color:var(--ink);border:1px solid var(--swish);border-radius:3px;max-width:calc(100% - 170px);font-size:14px;text-align:center}
+
+/* Dialogs */
+dialog{padding:0;width:min(410px,calc(100% - 26px));max-height:calc(100dvh - 26px);border:1px solid var(--swish);border-radius:7px;background:var(--panel);color:var(--ink);box-shadow:0 20px 75px #02120aC0}
+dialog::backdrop{background:#04140bb0}
+.crew-dialog{width:min(780px,calc(100% - 26px))}
+.crew-section{padding:19px 22px 23px}
+.crew-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.crew-toolbar h2,.ticket h2{font:400 49px/.85 var(--pixel);margin:0;overflow-wrap:anywhere}
+.close{box-shadow:none;width:34px;height:33px;font-size:24px;line-height:1;flex:none}
+.search{display:flex;align-items:center;gap:8px;padding:9px;margin-top:15px;background:var(--tile);border:1px solid var(--line);border-radius:4px}
+.search input{min-width:0;width:100%;border:0;color:var(--ink);background:none;outline:none}
+.search input::placeholder{color:var(--muted)}
+.search:focus-within{border-color:var(--swish-bright)}
+.crew-filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.filter{padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--tile);font-size:13px}
+.filter:hover,.filter[aria-pressed="true"]{color:var(--night);background:var(--swish);border-color:var(--swish)}
+.results-count,#empty-state{color:var(--muted);font-size:13px}
+.crew-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.crew-card{display:flex;align-items:center;gap:7px;padding:6px;min-width:0;text-align:left;border:1px solid var(--line);border-radius:4px;background:var(--tile)}
+.crew-card:hover{background:#226a3c;border-color:var(--swish-bright)}
+.crew-card .sprite{width:46px;flex:0 0 46px}
+.crew-card strong,.crew-card small{display:block;overflow-wrap:anywhere}
+.crew-card strong{font-size:13px;line-height:1.1}
+.crew-card small{color:var(--muted);font-size:10px;margin-top:4px}
+.crew-card .crew-role-on-hover{visibility:hidden}
+.crew-card:focus-visible .crew-role-on-hover{visibility:visible}
+@media(hover:hover){.crew-card:hover .crew-role-on-hover{visibility:visible}}
+.primary-link{display:inline-flex;gap:16px;padding:8px 10px;background:var(--swish);color:var(--night);border-radius:3px;font-weight:700;font-size:13px}
+
+@media(max-width:600px){.crew-section{padding:14px}.crew-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crew-card .sprite{width:35px;flex-basis:35px}.world-status{font-size:12px}}
+@media(max-width:460px){.cook{width:13%}.cook[data-featured]{width:14.5%}.bag-label{font-size:1.6cqw}.nameplate{font-size:1.7cqw}}
+@media(prefers-reduced-motion:reduce){.cook .sprite,.cook.carrying .sprite,.cook[data-walking] .sprite,.steam{animation:none}.steam{display:none}#order-token{transition:none}.packing-printer.printing .print-slip{animation:none;opacity:1}}
+
+/* Build ticker on the pavement and the shipped counter. */
+.street-verge{overflow:hidden;display:flex;align-items:center}
+.ticker{display:flex;flex:none;white-space:pre;font:400 clamp(13px,1.5vw,22px)/1 var(--pixel);letter-spacing:.06em;color:var(--deep);animation:ticker 38s linear infinite}
+@keyframes ticker{to{transform:translateX(-50%)}}
+.deploy-count{position:absolute;z-index:9;top:clamp(8px,1.6dvh,16px);right:clamp(10px,1.4vw,22px);display:flex;align-items:center;gap:8px;padding:5px 10px 6px;background:var(--forest);border:2px solid var(--swish);box-shadow:0 3px var(--night);pointer-events:none}
+.deploy-count span{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--swish-bright)}
+.deploy-count strong{font:400 clamp(22px,2.4vw,34px)/1 var(--pixel);color:var(--mint-soft)}
+.deploy-count[data-bump] strong{animation:bump .6s steps(4,end)}
+@keyframes bump{40%{transform:scale(1.35);color:var(--swish-bright)}}
+@media(prefers-reduced-motion:reduce){.ticker,.deploy-count[data-bump] strong{animation:none}}
+
+/* Kitchen and road palette. */
+.level{background:#f3ecdc}
+.cook{width:min(9.6%,13.6dvh)}
+.cook[data-featured]{width:min(10.4%,14.8dvh)}
+.rider{height:min(25dvh,280px)}
+.pickup-road{background:repeating-linear-gradient(93deg,transparent 0 18px,#ffffff0d 19px 21px),#46544b;box-shadow:inset 0 -3px #34413a}
+.street-verge{background:repeating-linear-gradient(90deg,#e4f6e9 0 18px,#cfeedb 18px 21px,#b6e2c6 21px 23px);border-bottom-color:#7fd29d}
+.pickup-pad{background:repeating-linear-gradient(90deg,#7fd29d 0 15px,#6cc48b 15px 17px)}
+.world-heading .brand{color:#7fe0a4;text-shadow:3px 3px #2c5a3d}
+.world-heading h1{text-shadow:3px 3px #2a352e}
+.deploy-count{background:#f4fbf1;border-color:#8fcfa6;box-shadow:0 3px #b9d8c1}
+.deploy-count span{color:#3f8a5b}
+.deploy-count strong{color:#2c5a3d}
+.nameplate{background:#fbf8f0;color:#3f6a4f;border-color:#6d9a7d;box-shadow:0 2px #6d9a7d}
+@media(max-width:460px){.cook{width:12%}.cook[data-featured]{width:13.4%}}
+
+/* Anushika is the same size as everyone else, with a soft rose glow and a little sparkle. */
+.cook[data-featured]{width:min(9.6%,13.6dvh)}
+.cook[data-featured]::before{display:none}
+.cook[data-featured]::after{content:"";position:absolute;z-index:3;left:70%;top:14%;width:4px;height:4px;background:#fff4c7;box-shadow:-38px 14px 0 #ffd3e4,6px 26px 0 #fff,-4px -8px 0 #ffd3e4;animation:twinkle 1.6s steps(2,end) infinite;pointer-events:none}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.6)}}
+@media(max-width:460px){.cook[data-featured]{width:12%}}
+@media(prefers-reduced-motion:reduce){.cook[data-featured]::after{animation:none}}
+
+/* A smaller rider. */
+.rider{height:min(19dvh,215px)}
+
+/* The sidecar is wider than it is tall, so its speech bubble sits over the driver. */
+.rider-bubble{left:30%;top:-10%;font-size:6cqw;padding:1.4cqw 2.6cqw 2cqw}
+
+/* The founders need a little more height than a single rider so their faces can be told apart. */
+.rider{height:min(24dvh,270px);bottom:2%}
+.rider img{image-rendering:auto}
+
+/* Each founder on the scooter can be hovered for a name and opened like the crew. */
+.founder{position:absolute;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.founder:hover,.founder:focus-visible{z-index:2}
+.founder:focus-visible{outline:2px dashed var(--mint-soft)}
+.founder-tag{position:absolute;bottom:100%;translate:-50% 0;display:grid;justify-items:center;gap:2px;padding:3px 8px 4px;font:400 18px/1 var(--pixel);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;color:var(--forest);background:#fbf8f0;border:2px solid var(--deep);box-shadow:0 2px var(--deep);opacity:0;pointer-events:none}
+.founder-tag small{font:600 10px/1.2 Space,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.founder:hover .founder-tag,.founder:focus-visible .founder-tag{opacity:1}
+.rider[data-held] .rider-bubble{opacity:0}
+.founder-face{width:auto;height:calc(clamp(96px,23dvh,188px) - 22px)}
+
+/* The profile opens as a thermal receipt. */
+#profile-dialog{padding:0;border:0;background:transparent;overflow:visible;max-width:none;width:min(92vw,330px);color:#2b3330}
+#profile-dialog::backdrop{background:rgba(25,50,35,.45)}
+#profile-dialog[open] .receipt{animation:unroll .75s steps(14,end) both}
+.receipt{position:relative;max-height:calc(100dvh - 26px);overflow:auto;padding:clamp(18px,3.4dvh,30px) 22px 30px;background:#f4f7f4;text-align:center;font-family:ui-monospace,Consolas,monospace;box-shadow:0 18px 40px rgba(10,30,18,.35),inset 0 -6px 0 rgba(0,0,0,.04);
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.receipt .close{position:absolute;top:6px;right:8px;background:none;border:0;font-size:22px;color:#5b6a62;cursor:pointer;z-index:2}
+.receipt h2{margin:2px 18px clamp(4px,1.2dvh,10px);font:700 15px/1.2 Space,system-ui,sans-serif;color:#4a5750;overflow-wrap:anywhere}
+.receipt-photo{width:clamp(96px,23dvh,188px);height:clamp(96px,23dvh,188px);margin:0 auto;display:grid;place-items:center;overflow:hidden;background:#fff;border:6px solid #3a4540;border-radius:16px;
+  background-image:radial-gradient(#cfd8d2 1.2px,transparent 1.4px);background-size:8px 8px;box-shadow:inset 0 0 0 3px #fff}
+.receipt-photo .sprite{width:clamp(76px,18.5dvh,150px);filter:drop-shadow(0 3px #aeb9b2)}
+.receipt-work{border-block:1px solid #aab7af;margin:clamp(6px,1.4dvh,14px) 0 clamp(5px,1.1dvh,10px);padding:9px 0}
+#profile-heading{margin:0;font:400 30px/1 var(--pixel);letter-spacing:.04em;color:var(--forest);text-wrap:balance}
+.receipt-note{margin:0;font-size:12px;line-height:1.45;text-align:left;color:#2b3330}
+.receipt .primary-link{display:inline-block;margin:6px 0 0;font-size:12px}
+@media(prefers-reduced-motion:reduce){#profile-dialog[open] .receipt{animation:none}}
+
+/* Characters a touch smaller so they fit the floor between counters. */
+.cook,.cook[data-featured]{width:min(8.7%,12.4dvh)}
+
+/* Keep the map at its artwork ratio and let it pan behind the fixed road. */
+@media(max-width:700px),(max-height:520px),(pointer:coarse){
+  .game{--road-height:calc(clamp(102px,16dvh,132px) + env(safe-area-inset-bottom))}
+  .map-scroller{overflow:auto;container-type:size;overscroll-behavior:contain;scrollbar-width:none}
+  .map-scroller::-webkit-scrollbar{display:none}
+  .level{width:max(100%,calc(100cqh * var(--room-ratio,1.7143)));height:max(100%,calc(100cqw / var(--room-ratio,1.7143)))}
+  .world-heading{right:calc(max(12px,env(safe-area-inset-right)) + 152px);bottom:calc(12px + env(safe-area-inset-bottom))}
+  .world-heading h1{font-size:clamp(22px,5vw,32px)}
+  .world-controls{z-index:13;bottom:calc(10px + env(safe-area-inset-bottom))}
+  .world-controls .icon-button{width:44px;height:44px}
+  .deploy-count{top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+}
+@media(pointer:coarse){.map-hint{display:block;margin:5px 0 0;color:var(--mint);font-size:11px;line-height:1.2}}
+
+/* Opening animation, after the justswish.in intro: green gradient, sparkle, "swish" typed in letter by letter, then a pixel wipe into the kitchen. */
+#intro{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(135deg,#34c363,#5fd687);overflow:hidden;font-family:var(--pixel,Jersey,monospace);color:#fff}
+#intro::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 3px,#0a3d1b14 3px 4px);pointer-events:none}
+.intro-logo{display:flex;align-items:flex-end;gap:6px;font-size:clamp(72px,16vw,170px);line-height:.8;text-shadow:5px 5px #1f8a43;letter-spacing:.02em}
+.intro-spark{font-size:.38em;align-self:flex-start;animation:intro-spark 1s steps(5,end) both;color:#fff6c9}
+.intro-letters{display:flex}
+.intro-letters i{font-style:normal;opacity:0;transform:translateY(.25em);animation:intro-letter .22s steps(3,end) forwards;animation-delay:calc(.45s + var(--n)*.17s)}
+.intro-letters i:nth-child(1){--n:0}.intro-letters i:nth-child(2){--n:1}.intro-letters i:nth-child(3){--n:2}.intro-letters i:nth-child(4){--n:3}.intro-letters i:nth-child(5){--n:4}
+.intro-sub{margin:0;font-size:clamp(18px,3vw,30px);letter-spacing:.18em;text-transform:uppercase;opacity:0;animation:intro-fade .4s steps(4,end) 1.5s forwards;text-shadow:3px 3px #1f8a43}
+.intro-bar{width:min(52vw,300px);height:14px;border:3px solid #fff;padding:2px;opacity:0;animation:intro-fade .3s steps(3,end) .3s forwards}
+.intro-bar b{display:block;height:100%;width:0;background:#fff;animation:intro-load 1.9s steps(12,end) .3s forwards}
+.intro-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:calc(100% / 7);pointer-events:none}
+.intro-tiles s{background:#fff;opacity:0;animation:intro-tile .5s steps(2,end) forwards;animation-delay:calc(2.3s + var(--d)*.05s)}
+#intro.done{display:none}
+@keyframes intro-letter{to{opacity:1;transform:none}}
+@keyframes intro-spark{0%{opacity:0;transform:scale(0) rotate(-90deg)}60%{transform:scale(1.4) rotate(10deg);opacity:1}100%{opacity:1;transform:none}}
+@keyframes intro-fade{to{opacity:1}}
+@keyframes intro-load{to{width:100%}}
+@keyframes intro-tile{0%{opacity:0}30%{opacity:1}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
